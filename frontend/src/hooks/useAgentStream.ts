@@ -171,8 +171,13 @@ export function useAgentStream() {
               if (Array.isArray(update.test_errors)) {
                 const errors = update.test_errors.map(String);
                 setTestErrors(errors);
-                if (errors.length && name === "sandbox") {
-                  setNodeStatus((prev) => ({ ...prev, sandbox: "failed" }));
+                // Always refresh sandbox from this attempt so a later pass
+                // clears an earlier "failed" (retry loop).
+                if (name === "sandbox") {
+                  setNodeStatus((prev) => ({
+                    ...prev,
+                    sandbox: errors.length ? "failed" : "passed",
+                  }));
                 }
               }
               if (typeof update.iteration === "number") {
@@ -187,6 +192,7 @@ export function useAgentStream() {
               setIteration(data.iteration ?? 0);
               setTokenNode(null);
               const awaiting = Boolean(data.awaiting_approval);
+              const sandboxFailed = (data.test_errors ?? []).length > 0;
               setNodeStatus((prev) => {
                 const next = { ...prev };
                 for (const node of NODES) {
@@ -194,10 +200,11 @@ export function useAgentStream() {
                     next.create_pr = "idle";
                     continue;
                   }
+                  if (node === "sandbox") continue;
                   if (next[node] === "running") next[node] = "passed";
                   if (next[node] === "idle") next[node] = "passed";
                 }
-                if ((data.test_errors ?? []).length) next.sandbox = "failed";
+                next.sandbox = sandboxFailed ? "failed" : "passed";
                 return next;
               });
               setDone(true);
