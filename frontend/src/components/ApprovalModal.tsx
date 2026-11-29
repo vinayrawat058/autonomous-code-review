@@ -69,9 +69,9 @@ export function ApprovalModal({
               Findings
             </h3>
             <ul className="mt-2 space-y-2 text-sm text-zinc-200">
-              {findings.map((item) => (
+              {findings.map((item, index) => (
                 <li
-                  key={item}
+                  key={`${index}-${item}`}
                   className="rounded border border-zinc-800 bg-zinc-950 px-3 py-2"
                 >
                   {item}
