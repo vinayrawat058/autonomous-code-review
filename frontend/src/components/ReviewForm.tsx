@@ -31,9 +31,10 @@ type Props = {
     repo_path: string;
     test_code: string;
   }) => void;
+  onStop?: () => void;
 };
 
-export function ReviewForm({ running, onSubmit }: Props) {
+export function ReviewForm({ running, onSubmit, onStop }: Props) {
   const [diffText, setDiffText] = useState(SAMPLE_DIFF);
   const [repoPath, setRepoPath] = useState("");
   const [testCode, setTestCode] = useState(SAMPLE_TEST);
@@ -81,13 +82,24 @@ export function ReviewForm({ running, onSubmit }: Props) {
             spellCheck={false}
           />
         </label>
-        <button
-          type="submit"
-          disabled={running || !diffText.trim()}
-          className="justify-self-start rounded bg-emerald-600 px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:bg-zinc-700"
-        >
-          {running ? "Reviewing…" : "Start review"}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="submit"
+            disabled={running || !diffText.trim()}
+            className="rounded bg-emerald-600 px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:bg-zinc-700"
+          >
+            {running ? "Reviewing…" : "Start review"}
+          </button>
+          {running && (
+            <button
+              type="button"
+              onClick={() => onStop?.()}
+              className="rounded border border-rose-700 bg-rose-950/40 px-4 py-2 text-sm font-medium text-rose-200 hover:bg-rose-950/70"
+            >
+              Stop
+            </button>
+          )}
+        </div>
       </form>
     </section>
   );

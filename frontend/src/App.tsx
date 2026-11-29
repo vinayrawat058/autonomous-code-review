@@ -26,6 +26,7 @@ export default function App() {
     liveTokens,
     reset,
     startReview,
+    stopReview,
     markCreatePr,
   } = useAgentStream();
 
@@ -96,7 +97,16 @@ export default function App() {
           <TokenStream node={tokenNode} text={liveTokens} running={running} />
         </div>
         <div className="grid gap-4">
-          <ReviewForm running={running} onSubmit={handleSubmit} />
+          <ReviewForm
+            running={running}
+            onSubmit={handleSubmit}
+            onStop={() => {
+              stopReview();
+              setAwaitingApproval(false);
+              setModalOpen(false);
+              setDecision("Review stopped.");
+            }}
+          />
           {error && (
             <p className="rounded border border-rose-900 bg-rose-950/40 px-3 py-2 text-sm text-rose-200">
               {error}

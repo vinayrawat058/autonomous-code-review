@@ -230,6 +230,14 @@ export function useAgentStream() {
     setNodeStatus((prev) => ({ ...prev, create_pr: status }));
   }, []);
 
+  const stopReview = useCallback(() => {
+    if (!abortRef.current) return;
+    abortRef.current.abort();
+    abortRef.current = null;
+    setRunning(false);
+    setError("Review stopped.");
+  }, []);
+
   return {
     nodes: NODES,
     nodeStatus,
@@ -244,6 +252,7 @@ export function useAgentStream() {
     liveTokens,
     reset,
     startReview,
+    stopReview,
     markCreatePr,
   };
 }
