@@ -1,5 +1,7 @@
 # Agentic PR Review Studio
 
+**Language scope: Python only.** This AI reviewer audits, rewrites, and sandboxes **Python** changes (pytest). There is no multi-language mode or language picker.
+
 Backend agent + SSE API + React studio run end to end: paste or webhook → security review → refactor → sandbox → human approve → GitHub PR.
 
 ## Done so far
@@ -35,7 +37,7 @@ npm run dev
 
 ## Idea
 
-Build a full-stack AI system that reviews pull-request diffs the way a senior engineer would. You paste a diff (and optionally point at the repo). The system loads surrounding code and security-policy context, runs a multi-step agent through security audit, refactor, and a sandbox test loop, streams each step live to a React UI, and pauses for human approval before creating a pull request.
+Build a full-stack AI system that reviews **Python** pull-request diffs the way a senior engineer would. You paste a Python diff (and optionally point at the repo). The system loads surrounding code and security-policy context, runs a multi-step agent through security audit, refactor, and a pytest sandbox loop, streams each step live to a React UI, and pauses for human approval before creating a pull request.
 
 ## Why this is different from similar AI agents
 
@@ -55,6 +57,6 @@ Most “AI code review” demos are a single chat prompt over a pasted diff. Thi
 5. **GitHub App webhook** — done. `POST /api/github/webhook` verifies signatures, fetches the PR diff, runs the agent until interrupt, and posts findings back on the PR.
 6. **Docker sandbox** — done. Isolated pytest via `backend/sandbox/Dockerfile` + `docker compose build sandbox`; `SANDBOX_BACKEND=auto` falls back to local when Docker is down.
 
-Stack: Python, FastAPI, LangGraph (Sqlite checkpointer + interrupt_before), Qdrant + FastEmbed, Docker sandbox, React with Tailwind and Monaco. v1 reviews Python changes and streams LLM tokens over SSE.
+Stack: Python, FastAPI, LangGraph (Sqlite checkpointer + interrupt_before), Qdrant + FastEmbed, Docker sandbox, React with Tailwind and Monaco. **v1 / v0.2 are Python-only** (Monaco language fixed to `python`); LLM tokens stream over SSE.
 
 **Live GitHub App:** see [docs/github-app-setup.md](docs/github-app-setup.md). With the API on `:8000` and a Cloudflare tunnel, open `/api/github/app-setup?public_base=https://YOUR_TUNNEL` to register the App via manifest, then install it on the repo.

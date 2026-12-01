@@ -82,8 +82,8 @@ export default function App() {
           Agentic PR Review Studio
         </h1>
         <p className="mt-1 text-sm text-zinc-400">
-          Paste a change, watch the agent steps stream live, then approve a
-          GitHub pull request.
+          Python-only AI reviewer: paste a Python change, watch the agent
+          stream live, then approve a GitHub pull request.
         </p>
       </header>
 

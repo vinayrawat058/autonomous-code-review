@@ -52,9 +52,13 @@ export function ReviewForm({ running, onSubmit, onStop }: Props) {
   return (
     <section className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-4">
       <h2 className="text-sm font-medium text-zinc-200">Review input</h2>
+      <p className="mt-1 text-xs text-zinc-500">
+        Language: <span className="font-mono text-zinc-300">Python</span> only
+        (diffs, rewrite, and pytest sandbox).
+      </p>
       <form className="mt-3 grid gap-3" onSubmit={handleSubmit}>
         <label className="grid gap-1 text-sm">
-          <span className="text-zinc-400">Diff</span>
+          <span className="text-zinc-400">Python diff</span>
           <textarea
             className="min-h-[140px] rounded border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-zinc-100 outline-none focus:border-zinc-500"
             value={diffText}
