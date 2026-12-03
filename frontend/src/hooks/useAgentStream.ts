@@ -238,6 +238,43 @@ export function useAgentStream() {
     setError("Review stopped.");
   }, []);
 
+  const hydratePausedReview = useCallback(
+    (data: {
+      findings: string[];
+      refactored_code: string;
+      test_errors: string[];
+      iteration: number;
+      awaiting_approval?: boolean;
+    }) => {
+      abortRef.current?.abort();
+      abortRef.current = null;
+      setRunning(false);
+      setError(null);
+      setTokenNode(null);
+      setLiveTokens("");
+      setFindings(data.findings ?? []);
+      setRefactoredCode(data.refactored_code ?? "");
+      setTestErrors(data.test_errors ?? []);
+      setIteration(data.iteration ?? 0);
+      setDone(true);
+      const awaiting = Boolean(data.awaiting_approval);
+      const sandboxFailed = (data.test_errors ?? []).length > 0;
+      setNodeStatus(() => {
+        const next = idleMap();
+        for (const node of NODES) {
+          if (node === "create_pr") {
+            next.create_pr = awaiting ? "idle" : "passed";
+            continue;
+          }
+          next[node] = "passed";
+        }
+        if (sandboxFailed) next.sandbox = "failed";
+        return next;
+      });
+    },
+    [],
+  );
+
   return {
     nodes: NODES,
     nodeStatus,
@@ -253,6 +290,7 @@ export function useAgentStream() {
     reset,
     startReview,
     stopReview,
+    hydratePausedReview,
     markCreatePr,
   };
 }

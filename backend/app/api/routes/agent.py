@@ -23,6 +23,7 @@ from app.models.schemas import (
     PRPayload,
     RejectPayload,
     RejectResponse,
+    ReviewSnapshotResponse,
 )
 from app.rag.diff_parse import changed_paths, files_for_pull_request
 from app.services.review_store import StoredReview, review_store
@@ -285,6 +286,81 @@ async def stream_agent(payload: PRPayload):
             detail="diff_text is empty — paste a unified diff or code change before streaming.",
         )
     return EventSourceResponse(_run_review(payload))
+
+
+@router.get("/review/{thread_id}", response_model=ReviewSnapshotResponse)
+async def get_review(thread_id: str):
+    """
+    Load a review by thread_id (Studio copy/resume for webhook-paused runs).
+
+    Prefers LangGraph checkpoint state; falls back to the in-memory store.
+    """
+    tid = (thread_id or "").strip()
+    if not tid:
+        raise HTTPException(status_code=400, detail="thread_id is required.")
+
+    config = {"configurable": {"thread_id": tid}}
+    snapshot = workflow.get_state(config)
+    values = dict(snapshot.values or {})
+    stored = review_store.get(tid)
+
+    diff_text = str(values.get("diff") or (stored.diff_text if stored else "") or "")
+    refactored = str(
+        values.get("refactored_code") or (stored.refactored_code if stored else "") or ""
+    )
+    findings = list(values.get("findings") or (stored.findings if stored else []) or [])
+    test_errors = list(
+        values.get("test_errors") or (stored.test_errors if stored else []) or []
+    )
+    iteration = int(values.get("iteration") or (stored.iteration if stored else 0) or 0)
+    changed = list(values.get("changed_files") or [])
+    if not changed and diff_text:
+        changed = changed_paths(diff_text)
+
+    awaiting = _awaiting_create_pr(config)
+    paused_at = str(values.get("paused_at") or "") or None
+    expired, expires_at = _pause_expiry(paused_at)
+    if awaiting and expired:
+        _clear_thread(tid)
+        raise HTTPException(
+            status_code=410,
+            detail=(
+                "This paused review expired"
+                + (f" at {expires_at}" if expires_at else "")
+                + ". Re-run the review to continue."
+            ),
+        )
+
+    if not awaiting and not diff_text and not refactored and stored is None:
+        raise HTTPException(
+            status_code=404,
+            detail="No review found for this thread_id.",
+        )
+
+    can_approve = awaiting and _can_build_pr_files(diff_text, refactored)
+    suggested = (changed[0] if changed else None) or _default_file_path(diff_text, "app.py")
+    message = (
+        "Paused before create_pr — approve or reject in the Studio."
+        if awaiting
+        else "Review found, but it is not waiting for approval."
+    )
+    return ReviewSnapshotResponse(
+        status="ok",
+        thread_id=tid,
+        awaiting_approval=awaiting,
+        can_approve=can_approve,
+        diff_text=diff_text,
+        refactored_code=refactored,
+        findings=findings,
+        test_errors=test_errors,
+        iteration=iteration,
+        suggested_file_path=suggested,
+        suggested_file_paths=changed or [suggested],
+        paused_at=paused_at,
+        expires_at=expires_at,
+        approve_ttl_seconds=settings.approve_ttl_seconds,
+        message=message,
+    )
 
 
 @router.post("/approve", response_model=ApproveResponse)

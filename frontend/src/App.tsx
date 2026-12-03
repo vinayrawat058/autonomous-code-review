@@ -4,10 +4,12 @@
 
 import { useState } from "react";
 import { approveReview, rejectReview } from "./api/approve";
+import { fetchReview } from "./api/review";
 import { ApprovalModal } from "./components/ApprovalModal";
 import { DiffViewer } from "./components/DiffViewer";
 import { GraphSidebar } from "./components/GraphSidebar";
 import { ReviewForm } from "./components/ReviewForm";
+import { ThreadPanel } from "./components/ThreadPanel";
 import { TokenStream } from "./components/TokenStream";
 import { useAgentStream } from "./hooks/useAgentStream";
 
@@ -27,6 +29,7 @@ export default function App() {
     reset,
     startReview,
     stopReview,
+    hydratePausedReview,
     markCreatePr,
   } = useAgentStream();
 
@@ -95,6 +98,32 @@ export default function App() {
             awaitingApproval={awaitingApproval && done && !running}
           />
           <TokenStream node={tokenNode} text={liveTokens} running={running} />
+          <ThreadPanel
+            threadId={threadId}
+            running={running}
+            onResume={async (id) => {
+              const snapshot = await fetchReview(id);
+              setThreadId(snapshot.thread_id);
+              setOriginalDiff(snapshot.diff_text || "");
+              setSuggestedFilePath(snapshot.suggested_file_path || "app.py");
+              setPrUrl(null);
+              setDecision(snapshot.message || null);
+              hydratePausedReview({
+                findings: snapshot.findings,
+                refactored_code: snapshot.refactored_code,
+                test_errors: snapshot.test_errors,
+                iteration: snapshot.iteration,
+                awaiting_approval: snapshot.awaiting_approval,
+              });
+              setAwaitingApproval(Boolean(snapshot.awaiting_approval));
+              setModalOpen(Boolean(snapshot.awaiting_approval));
+              if (snapshot.awaiting_approval && snapshot.can_approve === false) {
+                setDecision(
+                  "Review paused, but no files could be built from this diff/rewrite — Reject or paste a fuller change.",
+                );
+              }
+            }}
+          />
         </div>
         <div className="grid gap-4">
           <ReviewForm

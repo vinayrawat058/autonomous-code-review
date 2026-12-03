@@ -79,3 +79,24 @@ class ApproveResponse(BaseModel):
     dry_run: bool = False
     message: str = ""
     files_written: list[str] = Field(default_factory=list)
+
+
+class ReviewSnapshotResponse(BaseModel):
+    """Paused (or finished) review loaded by thread_id for Studio resume."""
+
+    status: str
+    thread_id: str
+    awaiting_approval: bool = False
+    can_approve: bool = False
+    diff_text: str = ""
+    refactored_code: str = ""
+    findings: list[str] = Field(default_factory=list)
+    test_errors: list[str] = Field(default_factory=list)
+    iteration: int = 0
+    suggested_file_path: str = "app.py"
+    suggested_file_paths: list[str] = Field(default_factory=list)
+    paused_at: str | None = None
+    expires_at: str | None = None
+    approve_ttl_seconds: int = 3600
+    message: str = ""
+
