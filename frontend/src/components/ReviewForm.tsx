@@ -50,7 +50,7 @@ export function ReviewForm({ running, onSubmit, onStop }: Props) {
   }
 
   return (
-    <section className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-4">
+    <section className="min-w-0 overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900/60 p-4">
       <h2 className="text-sm font-medium text-zinc-200">Review input</h2>
       <p className="mt-1 text-xs text-zinc-500">
         Language: <span className="font-mono text-zinc-300">Python</span> only

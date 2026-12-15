@@ -24,7 +24,7 @@ export function GraphSidebar({
   awaitingApproval = false,
 }: Props) {
   return (
-    <aside className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-4">
+    <aside className="min-w-0 overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900/60 p-4">
       <h2 className="text-sm font-medium text-zinc-200">Agent graph</h2>
       {awaitingApproval && (
         <p className="mt-2 rounded border border-amber-900/60 bg-amber-950/30 px-2 py-1.5 text-xs text-amber-200">

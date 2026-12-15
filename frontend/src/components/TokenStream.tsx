@@ -11,7 +11,7 @@ type Props = {
 export function TokenStream({ node, text, running }: Props) {
   const idle = !running && !text;
   return (
-    <section className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-4">
+    <section className="min-w-0 overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900/60 p-4">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-medium text-zinc-200">Live model tokens</h2>
         <span className="font-mono text-xs uppercase tracking-wide text-zinc-500">
