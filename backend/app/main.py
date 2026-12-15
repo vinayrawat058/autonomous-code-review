@@ -13,7 +13,7 @@ from app.core.config import settings
 
 app = FastAPI(
     title="Agentic PR Review Studio",
-    version="0.2.0",
+    version="1.0.0",
     description="Backend API for agentic Python PR review, security audit, and refactoring (Python only).",
 )
 

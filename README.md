@@ -51,4 +51,4 @@ Most “AI code review” demos are a single chat prompt over a pasted diff. Thi
 - **Server-Sent Events** push each agent step and **Groq tokens live** to the UI.
 - **Human-in-the-loop** uses LangGraph `interrupt_before` so the graph pauses before `create_pr` until you approve.
 
-Stack: Python, FastAPI, LangGraph (Sqlite checkpointer + interrupt_before), Qdrant + FastEmbed, Docker sandbox, React with Tailwind and Monaco. **v0.2 is Python-only**; LLM tokens stream over SSE.
+Stack: Python, FastAPI, LangGraph (Sqlite checkpointer + interrupt_before), Qdrant + FastEmbed, Docker sandbox, React with Tailwind and Monaco. **v1.0 is Python-only**; LLM tokens stream over SSE.
