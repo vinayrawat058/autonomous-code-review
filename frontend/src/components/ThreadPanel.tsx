@@ -42,7 +42,7 @@ export function ThreadPanel({ threadId, running, onResume }: Props) {
   }
 
   return (
-    <section className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-4">
+    <section className="min-w-0 overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900/60 p-4">
       <h2 className="text-sm font-medium text-zinc-200">Thread id</h2>
       <p className="mt-1 text-xs text-zinc-500">
         Copy the active id, or paste one from a GitHub webhook comment to resume

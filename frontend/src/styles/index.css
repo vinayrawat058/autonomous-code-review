@@ -9,5 +9,12 @@
 body {
   margin: 0;
   min-height: 100vh;
+  overflow-x: hidden;
   font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+/* Keep Monaco absolute children inside their grid cell */
+.monaco-editor,
+.monaco-diff-editor {
+  max-width: 100%;
 }

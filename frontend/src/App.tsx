@@ -79,7 +79,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
+    <div className="min-h-screen overflow-x-hidden bg-zinc-950 text-zinc-100">
       <header className="border-b border-zinc-800 px-6 py-4">
         <h1 className="text-xl font-semibold tracking-tight">
           Agentic PR Review Studio
@@ -90,8 +90,9 @@ export default function App() {
         </p>
       </header>
 
-      <main className="grid gap-4 p-6 lg:grid-cols-[280px_1fr]">
-        <div className="grid gap-4 self-start">
+      {/* minmax(0, …) + min-w-0 keeps Monaco/diff from overflowing over the sidebar */}
+      <main className="mx-auto grid w-full max-w-[1400px] grid-cols-1 gap-4 p-6 lg:grid-cols-[minmax(0,260px)_minmax(0,1fr)]">
+        <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:z-10 lg:self-start">
           <GraphSidebar
             nodes={nodes}
             nodeStatus={nodeStatus}
@@ -124,8 +125,8 @@ export default function App() {
               }
             }}
           />
-        </div>
-        <div className="grid gap-4">
+        </aside>
+        <section className="flex min-w-0 flex-col gap-4 overflow-hidden">
           <ReviewForm
             running={running}
             onSubmit={handleSubmit}
@@ -160,7 +161,7 @@ export default function App() {
             </p>
           )}
           <DiffViewer original={originalDiff} modified={refactoredCode} />
-        </div>
+        </section>
       </main>
 
       <ApprovalModal

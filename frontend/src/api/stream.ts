@@ -106,7 +106,8 @@ export async function streamAgentReview(
   while (true) {
     const { done, value } = await reader.read();
     if (done) break;
-    buffer += decoder.decode(value, { stream: true });
+    // sse-starlette emits CRLF; normalize so event frames split on "\n\n".
+    buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, "\n").replace(/\r/g, "\n");
     buffer = parseSseChunk(buffer, handlers);
   }
   if (buffer.trim()) {
